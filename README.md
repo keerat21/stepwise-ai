@@ -87,7 +87,6 @@ Then open your browser and navigate to `http://localhost:8000` (or the appropria
 ## Security Notes
 
 - Never commit `.env` or `env-config.js` files to version control
-- These files are added to `.gitignore` to prevent accidental commits
-- In production, consider using server-side rendering or a build process to inject environment variables securely
+- These files are added to `.gitignore` to prevent accidental commitsS
 
 

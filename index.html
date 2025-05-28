@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stepwise AI - Elevate Your Goals with AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h2>Stepwise AI</h2>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active"><a href="#"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> Progress</a></li>
+                    <li><a href="#"><i class="fas fa-calendar-alt"></i> AI Plans</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> Email Updates</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                </div>
+                <div class="user-info">
+                    <h3 id="username">Hi, Joe</h3>
+                    <p>User</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <header>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn"><i class="far fa-bell"></i></button>
+                    <button class="profile-btn"><i class="far fa-user"></i></button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <div class="section progress-overview">
+                    <div class="section-header">
+                        <h2>Your Progress</h2>
+                        <div class="progress-indicator">
+                            <span class="progress-text">75% Complete</span>
+                            <div class="progress-period">This Week</div>
+                        </div>
+                    </div>
+                    <div class="progress-meter">
+                        <div class="progress-bar" style="width: 75%"></div>
+                    </div>
+                    <div class="progress-days">
+                        <div class="day-column completed">
+                            <div class="day-number">Mon</div>
+                            <div class="day-status"><i class="fas fa-check"></i></div>
+                            <div class="day-task">Career Goal</div>
+                        </div>
+                        <div class="day-column completed">
+                            <div class="day-number">Tue</div>
+                            <div class="day-status"><i class="fas fa-check"></i></div>
+                            <div class="day-task">Learning</div>
+                        </div>
+                        <div class="day-column missed">
+                            <div class="day-number">Wed</div>
+                            <div class="day-status"><i class="fas fa-times"></i></div>
+                            <div class="day-task">Health</div>
+                        </div>
+                        <div class="day-column completed">
+                            <div class="day-number">Thu</div>
+                            <div class="day-status"><i class="fas fa-check"></i></div>
+                            <div class="day-task">Project</div>
+                        </div>
+                        <div class="day-column current">
+                            <div class="day-number">Fri</div>
+                            <div class="day-status"><i class="fas fa-circle"></i></div>
+                            <div class="day-task">Today</div>
+                        </div>
+                        <div class="day-column">
+                            <div class="day-number">Sat</div>
+                            <div class="day-status day-empty"></div>
+                            <div class="day-task">Weekend</div>
+                        </div>
+                        <div class="day-column">
+                            <div class="day-number">Sun</div>
+                            <div class="day-status day-empty"></div>
+                            <div class="day-task">Weekend</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section stats-card">
+                    <h3>Completed</h3>
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Goals</div>
+                </div>
+
+                <div class="section stats-card">
+                    <h3>Week Streak</h3>
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">Week</div>
+                </div>
+
+                <div class="section stats-card">
+                    <h3>Priority</h3>
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">High Priority Goals</div>
+                </div>
+
+                <div class="section action-card">
+                    <button class="action-btn view-stats">
+                        <span>View detailed statistics</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="section action-card primary">
+                    <button class="action-btn start-goal">
+                        <span>Add New Goal with AI</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+
+
+
+
+                <div class="section history">
+                    <div class="section-header with-action">
+                        <h2>View goal history</h2>
+                        <button class="action-icon"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <p>See your past goals, analytics, and email history to review your progress journey.</p>
+                </div>
+
+                <div class="section plans">
+                    <div class="section-header">
+                        <h2>Plans</h2>
+                    </div>
+                    
+    
+
+    
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="goalModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create New Goal with AI</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="goalForm">
+                        <div class="form-group">
+                            <label for="goalTitle">Goal Title</label>
+                            <input type="text" id="goalTitle" placeholder="E.g., Lose weight, Learn Spanish...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="goalCategory">Category</label>
+                            <select id="goalCategory">
+                                <option value="fitness">Fitness</option>
+                                <option value="career">Career Development</option>
+                                <option value="education">Learning & Education</option>
+                                <option value="finance">Financial Goals</option>
+                                <option value="personal">Personal Growth</option>
+                                <option value="health">Health & Wellness</option>
+                                <option value="creative">Creative Projects</option>
+                                <option value="relationship">Relationships</option>
+                                <option value="travel">Travel Goals</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="goalDeadline">Time Period</label>
+                            <input type="date" id="goalDeadline">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="goalDescription">Description (Be detailed for better AI recommendations)</label>
+                            <textarea id="goalDescription" placeholder="Describe your goal in detail, including your current skill level, available time, and specific outcomes you want to achieve..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="goalMilestones">Milestones (Optional - AI will suggest appropriate milestones)</label>
+                            <div class="milestone-inputs">
+                                <div class="milestone-input">
+                                    <input type="text" placeholder="Add milestone or let AI generate">
+                                    <button type="button" class="add-milestone">+</button>
+                                </div>
+                            </div>
+                            <div class="ai-suggestion-note">
+                                <i class="fas fa-robot"></i> AI will analyze your goal and suggest optimal milestones
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>AI Email Coaching</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="dailyUpdates" checked>
+                                <label for="dailyUpdates">Daily reminders & tips</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="weeklyReports" checked>
+                                <label for="weeklyReports">Weekly progress analysis</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="aiSuggestions" checked>
+                                <label for="aiSuggestions">AI-powered improvement suggestions</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="adaptivePlans">
+                                <label for="adaptivePlans">Adaptive plan adjustments</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn">Cancel</button>
+                            <button type="submit" class="submit-btn">Create with AI</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="env-config.js"></script>
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

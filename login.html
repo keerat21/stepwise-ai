@@ -4,10 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Stepwise AI</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../src/css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        function initializeGoogleSignIn() {
+            console.log(window.ENV_VARS.GOOGLE_CLIENT_ID);
+            google.accounts.id.initialize({
+                client_id: window.ENV_VARS.GOOGLE_CLIENT_ID,
+                callback: handleCredentialResponse
+            });
+            google.accounts.id.renderButton(
+                document.getElementById("g_id_signin"),
+                { theme: "outline", size: "large" }
+            );
+        }
+
+        // Wait for Google API to load
+        window.onload = function() {
+            if (typeof google !== 'undefined' && google.accounts) {
+                initializeGoogleSignIn();
+            } else {
+                // If Google API isn't loaded yet, wait for it
+                window.addEventListener('load', function() {
+                    if (typeof google !== 'undefined' && google.accounts) {
+                        initializeGoogleSignIn();
+                    }
+                });
+            }
+        };
+    </script>
     <style>
         body {
             overflow: auto;
@@ -131,15 +158,7 @@
         </div>
         
         <div class="social-login">
-            <div id="g_id_onload"
-                data-client_id="729837921131-29ah5ovu1a66c59nopdpd19otidmheuk.apps.googleusercontent.com"
-                data-context="signin"
-                data-ux_mode="popup"
-                data-callback="handleCredentialResponse"
-                data-auto_select="true">
-            </div>
-            
-            <div class="g_id_signin"
+            <div id="g_id_signin"
                 data-type="standard"
                 data-shape="rectangular"
                 data-theme="outline"
@@ -161,7 +180,7 @@
         </div>
     </div>
     
-    <script src="env-config.js"></script>
-    <script src="auth.js"></script>
+    <script src="../src/config/env-config.js"></script>
+    <script src="../src/js/auth.js"></script>
 </body>
 </html>

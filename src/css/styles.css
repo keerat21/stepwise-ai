@@ -149,8 +149,6 @@ body {
     align-items: center;
 }
 
-
-
 nav ul {
     list-style: none;
 }
@@ -645,12 +643,48 @@ header {
     align-items: center;
     padding: 1rem 1.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
 }
 
 .plan-title-container {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.toggle-btn:hover {
+    color: var(--primary-color);
+}
+
+.toggle-btn i {
+    transition: transform 0.3s ease;
+}
+
+.plan-content {
+    transition: max-height 0.3s ease-out;
+    overflow: hidden;
+}
+
+.plan-item.collapsed .plan-content {
+    max-height: 0;
+}
+
+.plan-item.collapsed .plan-info,
+.plan-item.collapsed .plan-day,
+.plan-item.collapsed .email-status {
+    display: none;
 }
 
 .ai-badge {
@@ -1019,4 +1053,272 @@ header {
     .search-bar {
         width: 100%;
     }
+}
+
+/* Loading Modal Styles */
+.loading-container {
+    text-align: center;
+    padding: 2rem;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid var(--primary-color);
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-container h3 {
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+
+.loading-container p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Milestone Container Styles */
+.milestone-container {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.milestone-container:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.milestone-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+}
+
+.milestone-header:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.milestone-text {
+    font-weight: 500;
+    color: white;
+    flex: 1;
+}
+
+.date-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9em;
+    margin: 0 12px;
+}
+
+.milestone-header .fa-chevron-down {
+    color: #666;
+    transition: transform 0.3s ease;
+}
+
+.milestone-content {
+    max-height: 0;
+    color: white;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background-color: rgba(0, 0, 0, 0.2);
+    width: 100%;
+}
+
+.milestone-container.expanded .milestone-content {
+    max-height: 1000px;
+}
+
+.focus-section, .subtasks-section {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+}
+
+.focus-section h4, .subtasks-section h4 {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0 0 8px 0;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.focus-text {
+    color: white;
+    line-height: 1.4;
+    font-size: 0.9em;
+}
+
+/* Sub-task Container Styles */
+.subtask-container {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.subtask-container:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.subtask-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+}
+
+.subtask-header:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.subtask-title {
+    flex: 1;
+    margin-left: 8px;
+    font-size: 0.9em;
+    color: white;
+}
+
+.subtask-arrow {
+    color: var(--text-muted);
+    font-size: 0.8em;
+    transition: transform 0.3s ease;
+}
+
+.subtask-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background-color: rgba(0, 0, 0, 0.2);
+    width: 100%;
+}
+
+.subtask-container.expanded .subtask-content {
+    max-height: 200px;
+}
+
+.subtask-details {
+    padding: 12px;
+}
+
+.subtask-description {
+    color: white;
+    font-size: 0.85em;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.subtask-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.subtask-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.8em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    color: white;
+}
+
+.complete-btn {
+    background-color: var(--success-color);
+}
+
+.complete-btn:hover {
+    background-color: var(--success-color);
+    opacity: 0.9;
+}
+
+.edit-btn {
+    background-color: var(--primary-color);
+}
+
+.edit-btn:hover {
+    background-color: var(--primary-light);
+}
+
+.subtask-container.completed {
+    border-color: var(--success-color);
+    background-color: rgba(0, 184, 148, 0.1);
+}
+
+.subtask-container.completed .subtask-header {
+    opacity: 0.7;
+}
+
+.subtask-container.completed .subtask-title {
+    text-decoration: line-through;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Section Header Styles */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.section-header h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.expand-all-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.expand-all-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.expand-all-btn i {
+    transition: transform 0.3s ease;
+}
+
+.expand-all-btn.expanded i {
+    transform: rotate(180deg);
 }

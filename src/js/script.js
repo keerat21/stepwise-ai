@@ -1,3 +1,23 @@
+// Import WebSocket manager
+import wsManager from './websocket.js';
+import { addGoalToUI } from './dataLoader.js';
+
+// Generate a unique ID combining multiple factors
+function generateUniqueId() {
+    // Get current timestamp
+    const timestamp = Date.now();
+
+    // Get random number
+    const random = Math.random().toString(36).substring(2, 15);
+
+    // Get user ID from localStorage
+    const userData = JSON.parse(localStorage.getItem('stepwise_user'));
+    const userId = userData ? userData.id : 'unknown';
+
+    // Combine all factors
+    return `goal_${userId}_${timestamp}_${random}`;
+}
+
 const goalModal = document.getElementById('goalModal');
 const startGoalBtn = document.querySelector('.start-goal');
 const closeModalBtn = document.querySelector('.close-modal');
@@ -7,55 +27,16 @@ const addMilestoneBtn = document.querySelector('.add-milestone');
 const milestoneInputs = document.querySelector('.milestone-inputs');
 const submitBtn = document.querySelector('.submit-btn');
 
-// Sample data for goals and plans
-let goals = [
-    {
-        id: 1,
-        title: 'Learn Piano',
-        category: 'education',
-        deadline: '2025-12-30',
-        description: 'Learn to play the piano from beginner to intermediate level',
-        milestones: ['Master basic scales and chords', 'Play simple songs with two hands', 'Learn to read sheet music', 'Perform a piece from memory'],
-        emailUpdates: { daily: true, weekly: true, aiSuggestions: true, adaptive: false },
-        progress: 30,
-        createdAt: '2025-05-20',
-        aiGenerated: true
-    },
-    {
-        id: 2,
-        title: 'Start a Business',
-        category: 'career',
-        deadline: '2025-08-15',
-        description: 'Launch my e-commerce store specializing in sustainable products',
-        milestones: ['Develop business plan', 'Set up website and payment processing', 'Source initial inventory', 'Launch marketing campaign', 'Reach first 100 customers'],
-        emailUpdates: { daily: true, weekly: true, aiSuggestions: true, adaptive: true },
-        progress: 15,
-        createdAt: '2025-05-18',
-        aiGenerated: true
-    },
-    {
-        id: 3,
-        title: 'Write a Novel',
-        category: 'creative',
-        deadline: '2026-01-15',
-        description: 'Complete a 50,000 word fiction novel in the mystery genre',
-        milestones: ['Develop character profiles', 'Create plot outline', 'Write first three chapters', 'Complete first draft', 'Edit and revise', 'Submit to publishers'],
-        emailUpdates: { daily: true, weekly: true, aiSuggestions: true, adaptive: false },
-        progress: 5,
-        createdAt: '2025-05-22',
-        aiGenerated: true
-    }
-];
 
 // Event Listeners
 window.addEventListener('DOMContentLoaded', () => {
-    loadGoals();
     setupEventListeners();
+    setupChatEventListeners();
 });
 
 function setupEventListeners() {
     startGoalBtn.addEventListener('click', openModal);
-    
+
     // Close modal
     closeModalBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
@@ -64,16 +45,16 @@ function setupEventListeners() {
             closeModal();
         }
     });
-    
+
     // Add milestone
     addMilestoneBtn.addEventListener('click', addMilestoneInput);
-    
+
     // Form submission
     goalForm.addEventListener('submit', handleFormSubmit);
-    
+
     // Delete buttons
     document.querySelectorAll('.delete-btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+        btn.addEventListener('click', function (e) {
             e.stopPropagation();
             const planItem = this.closest('.plan-item');
             if (planItem) {
@@ -81,6 +62,125 @@ function setupEventListeners() {
             }
         });
     });
+}
+
+// Chat functionality
+function setupChatEventListeners() {
+    const floatingChatBtn = document.getElementById('floatingChatBtn');
+    const chatModal = document.getElementById('chatModal');
+    const chatInput = document.getElementById('chatInput');
+    const sendMessageBtn = document.getElementById('sendMessage');
+    const chatMessages = document.getElementById('chatMessages');
+    const closeChatBtn = chatModal.querySelector('.close-modal');
+
+    // Open chat modal
+    floatingChatBtn.addEventListener('click', () => {
+        chatModal.style.display = 'flex';
+        chatInput.focus();
+    });
+
+    // Close chat modal
+    closeChatBtn.addEventListener('click', () => {
+        chatModal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+        if (e.target === chatModal) {
+            chatModal.style.display = 'none';
+        }
+    });
+
+    // Send message on button click
+    sendMessageBtn.addEventListener('click', sendChatMessage);
+
+    // Send message on Enter key
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendChatMessage();
+        }
+    });
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const message = chatInput.value.trim();
+
+    if (!message) return;
+
+    // Add user message to chat
+    addMessageToChat('user', message);
+    chatInput.value = '';
+
+    // Show typing indicator
+    showTypingIndicator();
+
+    // Simulate AI response (replace with actual AI integration)
+    setTimeout(() => {
+        hideTypingIndicator();
+        const aiResponse = generateAIResponse(message);
+        addMessageToChat('ai', aiResponse);
+    }, 1000 + Math.random() * 2000);
+}
+
+function addMessageToChat(sender, message) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    messageDiv.innerHTML = `<p>${message}</p>`;
+
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const chatMessages = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'typing-indicator';
+    typingDiv.id = 'typingIndicator';
+    typingDiv.innerHTML = `
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+    `;
+
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+function generateAIResponse(userMessage) {
+    const responses = {
+        'hello': 'Hello! How can I help you with your goals today?',
+        'help': 'I can help you with:\n• Creating new goals\n• Tracking progress\n• Setting milestones\n• Getting motivation\n• Answering questions about your goals\n\nWhat would you like to know?',
+        'goal': 'I can help you create and manage goals! Would you like to:\n• Create a new goal with AI assistance\n• Review your current goals\n• Get tips for achieving your goals\n• Set up milestones for existing goals',
+        'progress': 'I can help you track your progress! You can:\n• View your current progress\n• Get detailed analytics\n• Set up progress reminders\n• Celebrate milestones\n\nWhat specific progress would you like to check?',
+        'motivation': 'Here are some motivational tips:\n• Break big goals into smaller steps\n• Celebrate small wins\n• Track your progress visually\n• Share goals with friends for accountability\n• Remember why you started\n\nWhat goal are you working on?',
+        'default': 'I\'m here to help you achieve your goals! I can assist with:\n• Goal creation and planning\n• Progress tracking\n• Motivation and tips\n• Milestone setting\n• Answering questions about your journey\n\nWhat would you like to work on today?'
+    };
+
+    const lowerMessage = userMessage.toLowerCase();
+
+    if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+        return responses.hello;
+    } else if (lowerMessage.includes('help')) {
+        return responses.help;
+    } else if (lowerMessage.includes('goal')) {
+        return responses.goal;
+    } else if (lowerMessage.includes('progress')) {
+        return responses.progress;
+    } else if (lowerMessage.includes('motivation') || lowerMessage.includes('motivate')) {
+        return responses.motivation;
+    } else {
+        return responses.default;
+    }
 }
 
 // Modal Functions
@@ -96,7 +196,7 @@ function closeModal() {
 // Form Functions
 function resetForm() {
     goalForm.reset();
-    
+
     // Reset milestone inputs to just one empty input
     milestoneInputs.innerHTML = `
         <div class="milestone-input">
@@ -104,7 +204,7 @@ function resetForm() {
             <button type="button" class="add-milestone">+</button>
         </div>
     `;
-    
+
     // Re-add event listener to the new add milestone button
     document.querySelector('.add-milestone').addEventListener('click', addMilestoneInput);
 }
@@ -116,30 +216,30 @@ function addMilestoneInput() {
         <input type="text" placeholder="Add milestone">
         <button type="button" class="remove-milestone">-</button>
     `;
-    
+
     // Add event listener to the remove button
     const removeBtn = newInput.querySelector('.remove-milestone');
-    removeBtn.addEventListener('click', function() {
+    removeBtn.addEventListener('click', function () {
         this.closest('.milestone-input').remove();
     });
-    
+
     // Add the new input before the add button
     milestoneInputs.appendChild(newInput);
 }
 
 function handleFormSubmit(e) {
     e.preventDefault();
-    
+
     // Show processing animation
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
     submitBtn.disabled = true;
-    
+
     // Get form values
     const title = document.getElementById('goalTitle').value;
     const category = document.getElementById('goalCategory').value;
     const deadline = document.getElementById('goalDeadline').value;
     const description = document.getElementById('goalDescription').value;
-    
+
     // Get milestones
     const milestoneElements = document.querySelectorAll('.milestone-input input');
     let milestones = [];
@@ -148,62 +248,61 @@ function handleFormSubmit(e) {
             milestones.push(input.value.trim());
         }
     });
-    
+
     // If no milestones provided, generate AI milestones based on the goal type
     if (milestones.length === 0) {
         milestones = generateAIMilestones(category, title, description, deadline);
     }
-    
+
     // Get email preferences
     const dailyUpdates = document.getElementById('dailyUpdates').checked;
     const weeklyReports = document.getElementById('weeklyReports').checked;
     const aiSuggestions = document.getElementById('aiSuggestions').checked;
     const adaptivePlans = document.getElementById('adaptivePlans').checked;
-    
-    setTimeout(() => {
-        // Create new goal object
-        const newGoal = {
-            id: goals.length + 1,
-            title,
-            category,
-            deadline,
-            description,
-            milestones,
-            emailUpdates: { 
-                daily: dailyUpdates, 
-                weekly: weeklyReports,
-                aiSuggestions: aiSuggestions,
-                adaptive: adaptivePlans
-            },
-            progress: 0,
-            createdAt: new Date().toISOString().split('T')[0],
-            aiGenerated: true
-        };
-        
-        // Add goal to the array
-        goals.push(newGoal);
-        
-        // Update UI
-        addGoalToUI(newGoal);
-        
-        // Reset button
-        submitBtn.innerHTML = 'Create with AI';
-        submitBtn.disabled = false;
-        
-        // Close modal
-        closeModal();
-        
-        // Show success message and email notification
-        showNotification('Goal created successfully with AI recommendations!');
-        setTimeout(() => {
-            showNotification('First email update scheduled for tomorrow at 8:00 AM');
-        }, 3000);
-    }, 2000);
+
+    // Generate a unique ID for the goal
+    const goalId = generateUniqueId();
+    console.log('Generated goal ID:', goalId);
+
+    // Prepare the message to send
+    const messageToSend = {
+        type: "add_goal",
+        args: {
+            "title": title,
+            "category": category,
+            "description": description,
+            "deadline": deadline,
+            "milestones": milestones,
+            "emailUpdates": [
+                ...(dailyUpdates ? ['daily'] : []),
+                ...(weeklyReports ? ['weekly'] : []),
+                ...(aiSuggestions ? ['aiSuggestions'] : []),
+                ...(adaptivePlans ? ['adaptive'] : [])
+            ]
+        }
+    };
+
+    // Log the exact message being sent
+    console.log('Sending WebSocket message:', JSON.stringify(messageToSend, null, 2));
+
+    // Send goal data through WebSocket
+    wsManager.send(messageToSend);
+
+    // Close the goal modal
+    closeModal();
+
+    // Show loading modal
+    const loadingModal = document.getElementById('loadingModal');
+    loadingModal.style.display = 'flex';
+
+    // Reset button
+    submitBtn.innerHTML = 'Create with AI';
+    submitBtn.disabled = false;
 }
 
 // Generate AI milestones based on goal category and description
 function generateAIMilestones(category, title, description, deadline) {
-    
+
     const milestonesByCategory = {
         'fitness': [
             'Complete initial fitness assessment',
@@ -287,10 +386,10 @@ function generateAIMilestones(category, title, description, deadline) {
             'Achieve final goal'
         ]
     };
-    
+
     // Get default milestones for the category
     let milestones = milestonesByCategory[category] || milestonesByCategory['other'];
-    
+
     // Customize milestones based on title and description if appropriate
     if (title.toLowerCase().includes('learn') || description.toLowerCase().includes('learn')) {
         milestones = [
@@ -302,13 +401,13 @@ function generateAIMilestones(category, title, description, deadline) {
             'Demonstrate mastery through final project'
         ];
     }
-    
+
     // Calculate timeframes based on deadline
     if (deadline) {
         const now = new Date();
         const end = new Date(deadline);
         const totalDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
-        
+
         if (totalDays > 30) {
             // Add timeframe hints for longer goals
             milestones = milestones.map((milestone, index) => {
@@ -320,134 +419,20 @@ function generateAIMilestones(category, title, description, deadline) {
             });
         }
     }
-    
+
     return milestones;
 }
 
-// UI Functions
-function loadGoals() {
-    // Clear existing goals
-    const plansSection = document.querySelector('.plans');
-    plansSection.innerHTML = `
-        <div class="section-header">
-            <h2>Plans</h2>
-        </div>
-    `;
-    
-    // Add each goal to the UI
-    goals.forEach(goal => {
-        addGoalToUI(goal);
-    });
-}
-
-function addGoalToUI(goal) {
-    const plansSection = document.querySelector('.plans');
-    
-    const planItem = document.createElement('div');
-    planItem.className = 'plan-item';
-    
-    // Create plan header with AI badge if AI-generated
-    const planHeader = document.createElement('div');
-    planHeader.className = 'plan-header';
-    
-    const aiBadge = goal.aiGenerated ? '<span class="ai-badge"><i class="fas fa-robot"></i> AI Plan</span>' : '';
-    
-    planHeader.innerHTML = `
-        <div class="plan-title-container">
-            <h3>${goal.title}</h3>
-            ${aiBadge}
-        </div>
-        <button class="delete-btn" data-id="${goal.id}"><i class="far fa-trash-alt"></i></button>
-    `;
-    
-    planItem.appendChild(planHeader);
-    
-    // Add category and deadline info
-    const planInfo = document.createElement('div');
-    planInfo.className = 'plan-info';
-    
-    // Format the deadline date
-    const deadlineDate = new Date(goal.deadline);
-    const formattedDate = deadlineDate.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric' 
-    });
-    
-    planInfo.innerHTML = `
-        <div class="plan-category"><i class="fas fa-tag"></i> ${goal.category.charAt(0).toUpperCase() + goal.category.slice(1)}</div>
-        <div class="plan-deadline"><i class="fas fa-calendar-check"></i> Due ${formattedDate}</div>
-    `;
-    
-    planItem.appendChild(planInfo);
-    
-    // Add milestones as plan days
-    goal.milestones.forEach((milestone, index) => {
-        const planDay = document.createElement('div');
-        planDay.className = 'plan-day' + (index < 1 ? ' active' : '');
-        
-        // Extract date from milestone if it contains a date in parentheses
-        let milestoneText = milestone;
-        let dateStr = '';
-        
-        const dateMatch = milestone.match(/\((.*?)\)$/);
-        if (dateMatch) {
-            milestoneText = milestone.replace(/\s*\(.*?\)$/, '');
-            dateStr = `<span class="milestone-date">${dateMatch[1]}</span>`;
-        }
-        
-        planDay.innerHTML = `
-            <span class="milestone-text">${milestoneText}</span>
-            ${dateStr}
-            <i class="fas fa-chevron-right"></i>
-        `;
-        
-        planItem.appendChild(planDay);
-    });
-    
-    // Add email update status
-    if (goal.emailUpdates.daily || goal.emailUpdates.weekly) {
-        const emailStatus = document.createElement('div');
-        emailStatus.className = 'email-status';
-        
-        const updateTypes = [];
-        if (goal.emailUpdates.daily) updateTypes.push('Daily');
-        if (goal.emailUpdates.weekly) updateTypes.push('Weekly');
-        if (goal.emailUpdates.aiSuggestions) updateTypes.push('AI Tips');
-        if (goal.emailUpdates.adaptive) updateTypes.push('Adaptive');
-        
-        emailStatus.innerHTML = `
-            <i class="fas fa-envelope"></i> Email updates: ${updateTypes.join(', ')}
-        `;
-        
-        planItem.appendChild(emailStatus);
-    }
-    
-    // Add event listener to delete button
-    const deleteBtn = planHeader.querySelector('.delete-btn');
-    deleteBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        deleteGoal(goal.id);
-        planItem.remove();
-    });
-    
-    // Add to plans section
-    plansSection.appendChild(planItem);
-}
-
-function deleteGoal(id) {
-    goals = goals.filter(goal => goal.id !== id);
-}
 
 function showNotification(message, isEmail = false) {
     // Create notification element
     const notification = document.createElement('div');
     notification.className = 'notification';
-    
+
     // Add icon based on notification type
     const icon = isEmail ? '<i class="fas fa-envelope"></i>' : '<i class="fas fa-robot"></i>';
     notification.innerHTML = `${icon} <span>${message}</span>`;
-    
+
     // Add styles
     notification.style.position = 'fixed';
     notification.style.bottom = '20px';
@@ -464,21 +449,21 @@ function showNotification(message, isEmail = false) {
     notification.style.display = 'flex';
     notification.style.alignItems = 'center';
     notification.style.gap = '10px';
-    
+
     // Add to body
     document.body.appendChild(notification);
-    
+
     // Animate in
     setTimeout(() => {
         notification.style.opacity = '1';
         notification.style.transform = 'translateY(0)';
     }, 10);
-    
+
     // Remove after 3 seconds
     setTimeout(() => {
         notification.style.opacity = '0';
         notification.style.transform = 'translateY(20px)';
-        
+
         // Remove from DOM after fade out
         setTimeout(() => {
             document.body.removeChild(notification);
@@ -487,3 +472,53 @@ function showNotification(message, isEmail = false) {
 }
 
 
+
+// Listen for WebSocket messages
+export const add_goal_from_server = (data) => {
+    console.log('Received goal response:', data);
+
+    // Hide loading modal
+    const loadingModal = document.getElementById('loadingModal');
+    if (loadingModal) {
+        loadingModal.style.display = 'none';
+    }
+
+    // Create goal object from received data
+    const newGoal = {
+        id: generateUniqueId(),
+        title: data.title,
+        category: data.category,
+        deadline: data.deadline,
+        description: data.description,
+        milestones: data.routine || [],
+        emailUpdates: {
+            daily: data.emailUpdates?.includes('daily') || false,
+            weekly: data.emailUpdates?.includes('weekly') || false,
+            aiSuggestions: data.emailUpdates?.includes('aiSuggestions') || false,
+            adaptive: data.emailUpdates?.includes('adaptive') || false
+        },
+        progress: data.progress || 0,
+        createdAt: data.createdAt || new Date().toISOString().split('T')[0],
+        aiGenerated: true
+    };
+
+    // Update UI with the new goal
+    addGoalToUI(newGoal);
+
+    // Show success notification
+    showNotification('Goal created successfully with AI recommendations!');
+    setTimeout(() => {
+        showNotification('First email update scheduled for tomorrow at 8:00 AM');
+    }, 3000);
+
+};
+
+
+// Example of sending a message
+function sendUserMessage(text) {
+    const message = {
+        role: "user",
+        content: text
+    };
+    wsManager.send(message);
+}

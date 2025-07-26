@@ -13,24 +13,24 @@ const AUTH_CONFIG = {
 };
 
 // Check if user is authenticated on page load
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     const isLoginPage = currentPage === 'login.html';
-    
+
     // Show fallback Google button if the Google Sign-In doesn't load properly
     setTimeout(() => {
         const googleButton = document.querySelector('.g_id_signin div[role="button"]');
         const fallbackButton = document.getElementById('manual-google-btn');
-        
+
         if (fallbackButton && (!googleButton || googleButton.offsetHeight === 0)) {
             fallbackButton.style.display = 'flex';
             fallbackButton.addEventListener('click', initiateGoogleLogin);
         }
     }, 2000);
-    
+
     // Check auth state and redirect accordingly
     const isAuthenticated = checkAuthentication();
-    
+
     if (isAuthenticated && isLoginPage) {
         // Redirect to main page if already logged in
         window.location.href = AUTH_CONFIG.redirectUrl;
@@ -48,13 +48,19 @@ document.addEventListener('DOMContentLoaded', function() {
  * @param {Object} response - Google credential response
  */
 function handleCredentialResponse(response) {
+    console.log('handleCredentialResponse called with:', response);
+
     if (response && response.credential) {
         // Parse the JWT ID token from Google
         const token = response.credential;
+        console.log('Token received:', token.substring(0, 20) + '...');
+
         const userData = parseJwt(token);
-        
+        console.log('Parsed user data:', userData);
+
         if (userData) {
             // Save authentication data
+            console.log('Saving user data to localStorage');
             localStorage.setItem(AUTH_CONFIG.tokenKey, token);
             localStorage.setItem(AUTH_CONFIG.userKey, JSON.stringify({
                 id: userData.sub,
@@ -64,13 +70,16 @@ function handleCredentialResponse(response) {
                 firstName: userData.given_name,
                 lastName: userData.family_name
             }));
-            
+
             // Redirect to main page
+            console.log('Redirecting to:', AUTH_CONFIG.redirectUrl);
             window.location.href = AUTH_CONFIG.redirectUrl;
         } else {
+            console.error('Failed to parse user data from token');
             showAuthError('Unable to process login information.');
         }
     } else {
+        console.error('No credential in response:', response);
         showAuthError('Authentication failed. Please try again.');
     }
 }
@@ -84,10 +93,10 @@ function parseJwt(token) {
     try {
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
             return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
         }).join(''));
-        
+
         return JSON.parse(jsonPayload);
     } catch (e) {
         console.error('Error parsing JWT token:', e);
@@ -114,17 +123,17 @@ function initiateGoogleLogin() {
 function checkAuthentication() {
     const token = localStorage.getItem(AUTH_CONFIG.tokenKey);
     if (!token) return false;
-    
+
     try {
         // Check if token is expired
         const payload = parseJwt(token);
         const isExpired = payload.exp && (payload.exp * 1000 < Date.now());
-        
+
         if (isExpired) {
             logout();
             return false;
         }
-        
+
         return true;
     } catch (e) {
         logout();
@@ -139,15 +148,15 @@ function updateUserInterface() {
     try {
         const userDataStr = localStorage.getItem(AUTH_CONFIG.userKey);
         if (!userDataStr) return;
-        
+
         const userData = JSON.parse(userDataStr);
-        
+
         // Update username in the sidebar
         const usernameElement = document.getElementById('username');
         if (usernameElement) {
             usernameElement.textContent = `Hi, ${userData.firstName || userData.name}`;
         }
-        
+
         // Update profile image if exists
         const profileImages = document.querySelectorAll('.avatar img');
         if (profileImages.length && userData.picture) {
@@ -156,19 +165,19 @@ function updateUserInterface() {
                 img.alt = `${userData.name}'s profile`;
             });
         }
-        
+
         // Add logout functionality to profile button
         const profileBtn = document.querySelector('.profile-btn');
         if (profileBtn) {
-            profileBtn.addEventListener('click', function() {
+            profileBtn.addEventListener('click', function () {
                 // Simple dropdown menu for logout
                 const existingMenu = document.querySelector('.profile-dropdown');
-                
+
                 if (existingMenu) {
                     existingMenu.remove();
                     return;
                 }
-                
+
                 const dropdown = document.createElement('div');
                 dropdown.className = 'profile-dropdown';
                 dropdown.innerHTML = `
@@ -184,15 +193,15 @@ function updateUserInterface() {
                         <i class="fas fa-sign-out-alt"></i> Sign Out
                     </div>
                 `;
-                
+
                 // Position the dropdown
                 const headerActions = document.querySelector('.header-actions');
                 headerActions.appendChild(dropdown);
-                
+
                 // Add logout handler
                 const logoutBtn = dropdown.querySelector('.logout-btn');
                 logoutBtn.addEventListener('click', logout);
-                
+
                 // Close dropdown when clicking outside
                 document.addEventListener('click', function closeDropdown(e) {
                     if (!dropdown.contains(e.target) && e.target !== profileBtn) {
@@ -222,11 +231,11 @@ function logout() {
  */
 function showAuthError(message) {
     const container = document.querySelector('.login-container');
-    
+
     // Remove any existing error messages
     const existingError = document.querySelector('.auth-error');
     if (existingError) existingError.remove();
-    
+
     // Create new error message
     const errorDiv = document.createElement('div');
     errorDiv.className = 'auth-error';
@@ -240,7 +249,7 @@ function showAuthError(message) {
         text-align: left;
     `;
     errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
-    
+
     // Insert at appropriate position
     const socialLogin = document.querySelector('.social-login');
     if (socialLogin) {

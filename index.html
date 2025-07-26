@@ -4,10 +4,179 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stepwise AI - Elevate Your Goals with AI</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../src/css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        /* ... existing styles ... */
+
+        /* Chat Modal Styles */
+        .chat-modal {
+            max-width: 500px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.ai {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user {
+            background-color: #e9ecef;
+            color: var(--text-color);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background-color: white;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Floating Chat Button */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .floating-chat-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .floating-chat-btn i {
+            font-size: 24px;
+        }
+
+        /* Chat Modal Enhancements */
+        .chat-modal .modal-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-modal .modal-header h2 i {
+            color: var(--primary-color);
+        }
+
+        .message p {
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .message.ai p {
+            color: white;
+        }
+
+        .message.user p {
+            color: var(--text-color);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #6c757d;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -60,59 +229,25 @@
                         <div class="progress-bar" style="width: 75%"></div>
                     </div>
                     <div class="progress-days">
-                        <div class="day-column completed">
-                            <div class="day-number">Mon</div>
-                            <div class="day-status"><i class="fas fa-check"></i></div>
-                            <div class="day-task">Career Goal</div>
-                        </div>
-                        <div class="day-column completed">
-                            <div class="day-number">Tue</div>
-                            <div class="day-status"><i class="fas fa-check"></i></div>
-                            <div class="day-task">Learning</div>
-                        </div>
-                        <div class="day-column missed">
-                            <div class="day-number">Wed</div>
-                            <div class="day-status"><i class="fas fa-times"></i></div>
-                            <div class="day-task">Health</div>
-                        </div>
-                        <div class="day-column completed">
-                            <div class="day-number">Thu</div>
-                            <div class="day-status"><i class="fas fa-check"></i></div>
-                            <div class="day-task">Project</div>
-                        </div>
-                        <div class="day-column current">
-                            <div class="day-number">Fri</div>
-                            <div class="day-status"><i class="fas fa-circle"></i></div>
-                            <div class="day-task">Today</div>
-                        </div>
-                        <div class="day-column">
-                            <div class="day-number">Sat</div>
-                            <div class="day-status day-empty"></div>
-                            <div class="day-task">Weekend</div>
-                        </div>
-                        <div class="day-column">
-                            <div class="day-number">Sun</div>
-                            <div class="day-status day-empty"></div>
-                            <div class="day-task">Weekend</div>
-                        </div>
+                     
                     </div>
                 </div>
 
                 <div class="section stats-card">
                     <h3>Completed</h3>
-                    <div class="stat-number">5</div>
+                    <div class="stat-number" id="completed-goals"></div>
                     <div class="stat-label">Goals</div>
                 </div>
 
                 <div class="section stats-card">
                     <h3>Week Streak</h3>
-                    <div class="stat-number">1</div>
+                    <div class="stat-number" id="week-streak"></div>
                     <div class="stat-label">Week</div>
                 </div>
 
                 <div class="section stats-card">
                     <h3>Priority</h3>
-                    <div class="stat-number">3</div>
+                    <div class="stat-number" id="priority-goals"></div>
                     <div class="stat-label">High Priority Goals</div>
                 </div>
 
@@ -164,15 +299,15 @@
                     <form id="goalForm">
                         <div class="form-group">
                             <label for="goalTitle">Goal Title</label>
-                            <input type="text" id="goalTitle" placeholder="E.g., Lose weight, Learn Spanish...">
+                            <input type="text" id="goalTitle" placeholder="E.g., Lose weight, Learn Spanish..." value="Learn python">
                         </div>
                         
                         <div class="form-group">
                             <label for="goalCategory">Category</label>
-                            <select id="goalCategory">
+                            <select id="goalCategory" >
+                                <option value="education">Learning & Education</option>
                                 <option value="fitness">Fitness</option>
                                 <option value="career">Career Development</option>
-                                <option value="education">Learning & Education</option>
                                 <option value="finance">Financial Goals</option>
                                 <option value="personal">Personal Growth</option>
                                 <option value="health">Health & Wellness</option>
@@ -190,14 +325,14 @@
                         
                         <div class="form-group">
                             <label for="goalDescription">Description (Be detailed for better AI recommendations)</label>
-                            <textarea id="goalDescription" placeholder="Describe your goal in detail, including your current skill level, available time, and specific outcomes you want to achieve..."></textarea>
+                            <textarea id="goalDescription" placeholder="Describe your goal in detail, including your current skill level, available time, and specific outcomes you want to achieve..." >I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.</textarea>
                         </div>
                         
                         <div class="form-group">
                             <label for="goalMilestones">Milestones (Optional - AI will suggest appropriate milestones)</label>
                             <div class="milestone-inputs">
                                 <div class="milestone-input">
-                                    <input type="text" placeholder="Add milestone or let AI generate">
+                                    <input type="text" placeholder="Add milestone or let AI generate" value="DSA">
                                     <button type="button" class="add-milestone">+</button>
                                 </div>
                             </div>
@@ -234,10 +369,50 @@
                 </div>
             </div>
         </div>
+
+        <!-- Chat Modal -->
+        <div id="chatModal" class="modal">
+            <div class="modal-content chat-modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-robot"></i> AI Assistant</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <p>Hello! I'm your AI assistant. How can I help you with your goals today?</p>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Type your message..." />
+                    <button id="sendMessage">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Chat Button -->
+        <div class="floating-chat-btn" id="floatingChatBtn">
+            <i class="fas fa-comments"></i>
+        </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="modal">
+        <div class="modal-content">
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <h3>Creating Your AI-Powered Goal</h3>
+                <p>Please wait while we analyze your goal and create a personalized plan...</p>
+            </div>
+        </div>
+    </div> 
+
     </div>
 
-    <script src="env-config.js"></script>
-    <script src="script.js"></script>
-    <script src="auth.js"></script>
+    <script src="../src/config/env-config.js"></script>
+    <script src="../src/js/auth.js"></script>
+    <script src="../src/js/websocket.js" type="module"></script>
+    <script src="../src/js/dataLoader.js" type="module"></script>
+    <script src="../src/js/script.js" type="module"></script>
 </body>
 </html>

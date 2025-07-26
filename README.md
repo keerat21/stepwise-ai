@@ -37,3 +37,7 @@ A web application with Google OAuth authentication for goal tracking and AI assi
 The frontend stores authentication data in localStorage:
 - `localStorage.getItem('stepwise_auth_token')` - Google OAuth token
 - `localStorage.getItem('stepwise_user')` - User information
+
+
+npm install -g http-server
+http-server . -p 8080 --cors

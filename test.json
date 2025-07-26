@@ -1,0 +1,62 @@
+{
+    "status": "success",
+    "goal": [
+        {
+            "title": "Learn python",
+            "category": "education",
+            "description": "I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.",
+            "deadline": "2025-06-17",
+            "milestones": [
+                "DSA"
+            ],
+            "email_updates": "never"
+        },
+        {
+            "title": "Learn python",
+            "category": "education",
+            "description": "I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.",
+            "deadline": "2025-06-17",
+            "milestones": [
+                "DSA"
+            ],
+            "email_updates": "never"
+        },
+        {
+            "title": "Learn python",
+            "category": "education",
+            "description": "I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.",
+            "deadline": "2025-06-16",
+            "milestones": [
+                "DSA"
+            ],
+            "email_updates": "never"
+        },
+        {
+            "title": "Learn python",
+            "category": "education",
+            "description": "I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.",
+            "deadline": "2025-06-16",
+            "milestones": [
+                "DSA"
+            ],
+            "email_updates": "never"
+        }
+    ],
+    "title": "Learn python",
+    "category": "education",
+    "description": "I want to learn python for getting a job in web dev or ai agent development. I have basic knowledge about it.",
+    "deadline": "2025-06-16",
+    "emailUpdates": "daily",
+    "routine": [
+        "Day 1: Introduction to Python & Setup\n  • Focus: Environment Setup and Basic Syntax\n  • What is Python? History, Applications.\n  • Installing Python and setting up a development environment (Anaconda, VS Code, etc.).\n  • Running your first Python program (Hello, World!).\n  • Understanding basic syntax and code structure.",
+        "Day 2: Data Types and Variables\n  • Focus: Fundamental Data Handling\n  • Understanding different data types: integers, floats, strings, booleans.\n  • Declaring and assigning variables.\n  • Performing basic arithmetic operations.\n  • String manipulation (concatenation, slicing).",
+        "Day 3: Control Flow: Conditional Statements\n  • Focus: Decision Making in Code\n  • Understanding boolean logic (True/False).\n  • Using `if`, `elif`, and `else` statements.\n  • Writing programs with conditional execution.\n  • Practice problems: Check if a number is positive/negative/zero, determine the largest of three numbers.",
+        "Day 4: Control Flow: Loops\n  • Focus: Repetitive Tasks with Loops\n  • Understanding `for` and `while` loops.\n  • Iterating over sequences (strings, lists).\n  • Using `break` and `continue` statements.\n  • Practice problems: Print numbers in a range, calculate the sum of numbers in a list.",
+        "Day 5: Data Structures: Lists\n  • Focus: Organizing Data with Lists\n  • Creating and manipulating lists.\n  • Accessing elements by index.\n  • List slicing and methods (append, insert, remove, pop, sort).\n  • Practice problems: Find the maximum/minimum element in a list, reverse a list.",
+        "Day 6: Data Structures: Dictionaries and Tuples\n  • Focus: Advanced Data Organization\n  • Understanding dictionaries (key-value pairs).\n  • Creating and accessing dictionary elements.\n  • Dictionary methods (get, items, keys, values).\n  • Understanding tuples (immutable sequences).\n  • Tuple packing and unpacking.\n  • Practice problems: Count word frequencies in a string using a dictionary, create a dictionary from two lists.",
+        "Day 7: Functions\n  • Focus: Code Reusability with Functions\n  • Defining and calling functions.\n  • Passing arguments to functions.\n  • Returning values from functions.\n  • Understanding scope (local vs. global variables).\n  • Practice problems: Write a function to calculate the factorial of a number, write a function to check if a number is prime.",
+        "Day 8: Introduction to Data Structures and Algorithms (DSA)\n  • Focus: Data Structures and Algorithms\n  • Introduction to data structures (Arrays, Linked Lists, Stacks, Queues)\n  • Basic array operations (traversal, insertion, deletion)\n  • Introduction to algorithms (Searching and Sorting)\n  • Linear Search and Binary Search algorithms\n  🎯 Milestone: DSA Introduction",
+        "Day 9: DSA: Sorting Algorithms\n  • Focus: Data Structures and Algorithms\n  • Bubble Sort algorithm\n  • Selection Sort algorithm\n  • Insertion Sort algorithm\n  • Implement and compare the performance of different sorting algorithms",
+        "Day 10: Review and Project: Simple Data Analysis\n  • Focus: Consolidation and Practical Application\n  • Review all topics covered in the past 9 days.\n  • Work on a small project: Analyze a dataset (e.g., a list of numbers) to find the mean, median, and mode.\n  • Refactor the project to use functions for better organization.\n  • Practice with DSA problems on LeetCode or HackerRank (easy level).\n  🎯 Milestone: Final Project & DSA Practice"
+    ]
+}

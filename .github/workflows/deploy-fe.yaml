@@ -1,0 +1,24 @@
+name: Deploy FE
+on:
+  push: { branches: [main] }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { id-token: write, contents: read }
+    steps:
+    - uses: actions/checkout@v4
+
+    - run: |
+        npm ci
+        npm run build      # writes to dist/
+
+    - uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: arn:aws:iam::908027399785:role/GithubOIDCDeploy
+        aws-region: us-east-1
+
+    - run: |
+        aws s3 sync dist/ s3://app1-site --delete
+        aws cloudfront create-invalidation \
+             --distribution-id E12ABC345XYZ --paths "/*"

@@ -4,7 +4,7 @@ class WebSocketManager {
     constructor() {
         this.ws = null;
         this.userId = null;
-        this.messageHandler = null;
+        this.messageHandlers = new Map(); // Store multiple handlers
     }
 
     // Initialize WebSocket connection
@@ -13,16 +13,15 @@ class WebSocketManager {
         this._establishConnection();
     }
 
-    // Set message handler
+    // Set message handler for specific type
     on(type, handler) {
-        this.messageHandler = (data) => {
-            if (data.type === type) {
-                handler(data);
-            }
-        };
+        this.messageHandlers.set(type, handler);
     }
 
-
+    // Remove message handler for specific type
+    off(type) {
+        this.messageHandlers.delete(type);
+    }
 
 
     // Send message to server
@@ -74,8 +73,12 @@ class WebSocketManager {
                 }
 
                 // Call message handler if set
-                if (this.messageHandler) {
-                    this.messageHandler(data);
+                if (this.messageHandlers.has(data.type)) {
+                    console.log(`Calling handler for type: ${data.type}`);
+                    this.messageHandlers.get(data.type)(data);
+                } else {
+                    console.log(`No handler registered for type: ${data.type}`);
+                    console.log('Registered handlers:', Array.from(this.messageHandlers.keys()));
                 }
             } catch (error) {
                 console.error('Error processing WebSocket message:', error);

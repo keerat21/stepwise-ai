@@ -1,6 +1,7 @@
 // Import WebSocket manager
 import wsManager from './websocket.js';
 import { addGoalToUI } from './dataLoader.js';
+import Chatbot from './chatbot.js';
 
 // Generate a unique ID combining multiple factors
 function generateUniqueId() {
@@ -31,7 +32,6 @@ const submitBtn = document.querySelector('.submit-btn');
 // Event Listeners
 window.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
-    setupChatEventListeners();
 });
 
 function setupEventListeners() {
@@ -62,125 +62,6 @@ function setupEventListeners() {
             }
         });
     });
-}
-
-// Chat functionality
-function setupChatEventListeners() {
-    const floatingChatBtn = document.getElementById('floatingChatBtn');
-    const chatModal = document.getElementById('chatModal');
-    const chatInput = document.getElementById('chatInput');
-    const sendMessageBtn = document.getElementById('sendMessage');
-    const chatMessages = document.getElementById('chatMessages');
-    const closeChatBtn = chatModal.querySelector('.close-modal');
-
-    // Open chat modal
-    floatingChatBtn.addEventListener('click', () => {
-        chatModal.style.display = 'flex';
-        chatInput.focus();
-    });
-
-    // Close chat modal
-    closeChatBtn.addEventListener('click', () => {
-        chatModal.style.display = 'none';
-    });
-
-    // Close modal when clicking outside
-    window.addEventListener('click', (e) => {
-        if (e.target === chatModal) {
-            chatModal.style.display = 'none';
-        }
-    });
-
-    // Send message on button click
-    sendMessageBtn.addEventListener('click', sendChatMessage);
-
-    // Send message on Enter key
-    chatInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            sendChatMessage();
-        }
-    });
-}
-
-function sendChatMessage() {
-    const chatInput = document.getElementById('chatInput');
-    const chatMessages = document.getElementById('chatMessages');
-    const message = chatInput.value.trim();
-
-    if (!message) return;
-
-    // Add user message to chat
-    addMessageToChat('user', message);
-    chatInput.value = '';
-
-    // Show typing indicator
-    showTypingIndicator();
-
-    // Simulate AI response (replace with actual AI integration)
-    setTimeout(() => {
-        hideTypingIndicator();
-        const aiResponse = generateAIResponse(message);
-        addMessageToChat('ai', aiResponse);
-    }, 1000 + Math.random() * 2000);
-}
-
-function addMessageToChat(sender, message) {
-    const chatMessages = document.getElementById('chatMessages');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${sender}`;
-    messageDiv.innerHTML = `<p>${message}</p>`;
-
-    chatMessages.appendChild(messageDiv);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-function showTypingIndicator() {
-    const chatMessages = document.getElementById('chatMessages');
-    const typingDiv = document.createElement('div');
-    typingDiv.className = 'typing-indicator';
-    typingDiv.id = 'typingIndicator';
-    typingDiv.innerHTML = `
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
-    `;
-
-    chatMessages.appendChild(typingDiv);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-function hideTypingIndicator() {
-    const typingIndicator = document.getElementById('typingIndicator');
-    if (typingIndicator) {
-        typingIndicator.remove();
-    }
-}
-
-function generateAIResponse(userMessage) {
-    const responses = {
-        'hello': 'Hello! How can I help you with your goals today?',
-        'help': 'I can help you with:\n• Creating new goals\n• Tracking progress\n• Setting milestones\n• Getting motivation\n• Answering questions about your goals\n\nWhat would you like to know?',
-        'goal': 'I can help you create and manage goals! Would you like to:\n• Create a new goal with AI assistance\n• Review your current goals\n• Get tips for achieving your goals\n• Set up milestones for existing goals',
-        'progress': 'I can help you track your progress! You can:\n• View your current progress\n• Get detailed analytics\n• Set up progress reminders\n• Celebrate milestones\n\nWhat specific progress would you like to check?',
-        'motivation': 'Here are some motivational tips:\n• Break big goals into smaller steps\n• Celebrate small wins\n• Track your progress visually\n• Share goals with friends for accountability\n• Remember why you started\n\nWhat goal are you working on?',
-        'default': 'I\'m here to help you achieve your goals! I can assist with:\n• Goal creation and planning\n• Progress tracking\n• Motivation and tips\n• Milestone setting\n• Answering questions about your journey\n\nWhat would you like to work on today?'
-    };
-
-    const lowerMessage = userMessage.toLowerCase();
-
-    if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
-        return responses.hello;
-    } else if (lowerMessage.includes('help')) {
-        return responses.help;
-    } else if (lowerMessage.includes('goal')) {
-        return responses.goal;
-    } else if (lowerMessage.includes('progress')) {
-        return responses.progress;
-    } else if (lowerMessage.includes('motivation') || lowerMessage.includes('motivate')) {
-        return responses.motivation;
-    } else {
-        return responses.default;
-    }
 }
 
 // Modal Functions
@@ -229,6 +110,9 @@ function addMilestoneInput() {
 
 function handleFormSubmit(e) {
     e.preventDefault();
+    // Get user ID from localStorage
+    const userData = JSON.parse(localStorage.getItem('stepwise_user'));
+    const userId = userData ? userData.id : 'unknown';
 
     // Show processing animation
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
@@ -268,6 +152,7 @@ function handleFormSubmit(e) {
     const messageToSend = {
         type: "add_goal",
         args: {
+            "user": userId,
             "title": title,
             "category": category,
             "description": description,

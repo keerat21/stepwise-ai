@@ -1,0 +1,63 @@
+name: Deploy vanilla site to S3+CloudFront
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      BUCKET: stepwiseai-front                # <-- change
+      CF_DIST: E3U5PLJQPK7QCV             # <-- change
+      REGION: us-east-1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # # (Optional) generate runtime config for vanilla JS to read
+      # - name: Create config.json
+      #   run: |
+      #     mkdir -p ./_deploy
+      #     echo "{\"API_URL\":\"${{ secrets.API_URL }}\"}" > ./_deploy/config.json
+
+      - name: Configure AWS creds via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::908027399785:role/GithubOIDCDeploy
+          aws-region: ${{ env.REGION }}
+
+      # Upload HTML with short caching
+      - name: Upload HTML
+        run: |
+          aws s3 sync . s3://$BUCKET \
+            --exclude "*" --include "*.html" --include "*/*.html" \
+            --cache-control "no-cache, must-revalidate" \
+            --content-type "text/html" \
+            --delete
+
+      # Upload assets (css/js/images) with long caching
+      - name: Upload assets
+        run: |
+          aws s3 sync . s3://$BUCKET \
+            --exclude "*.html" \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "_deploy/*" \
+            --cache-control "public, max-age=31536000, immutable" \
+            --delete
+
+      # Upload config.json (no-cache)
+      - name: Upload config.json
+        if: ${{ hashFiles('_deploy/config.json') != '' }}
+        run: |
+          aws s3 cp _deploy/config.json s3://$BUCKET/config.json \
+            --cache-control "no-cache, must-revalidate" \
+            --content-type "application/json"
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation --distribution-id $CF_DIST --paths "/*"

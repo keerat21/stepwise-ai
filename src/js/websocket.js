@@ -41,7 +41,7 @@ class WebSocketManager {
         }
 
         // Create new WebSocket connection
-        this.ws = new WebSocket(`ws://api.stepwiseai.live/ws`);
+        this.ws = new WebSocket(`wss://api.stepwiseai.live/ws`);
 
         // Connection opened
         this.ws.addEventListener('open', (event) => {
